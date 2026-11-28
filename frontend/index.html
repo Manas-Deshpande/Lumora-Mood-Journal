@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumora — Mood Journal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#24232A",
+            lavender: "#EEE9FF",
+            lilac: "#8B7CF6",
+            cream: "#FAF9F6"
+          },
+          boxShadow: {
+            soft: "0 20px 60px rgba(70, 60, 120, .10)"
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .glass { background: rgba(255,255,255,.72); backdrop-filter: blur(18px); }
+    .blob { filter: blur(2px); }
+  </style>
+</head>
+
+<body class="min-h-screen bg-cream text-ink">
+  <div class="fixed -top-24 -right-24 w-80 h-80 rounded-full bg-purple-200/50 blob"></div>
+  <div class="fixed bottom-0 -left-24 w-72 h-72 rounded-full bg-pink-100/70 blob"></div>
+
+  <main class="relative max-w-6xl mx-auto px-5 py-8 md:py-12">
+    <nav class="flex items-center justify-between mb-12">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-ink text-white grid place-items-center shadow-soft">✦</div>
+        <span class="font-semibold tracking-tight text-lg">Lumora</span>
+      </div>
+      <span class="text-sm text-gray-500">a tiny space for your day</span>
+    </nav>
+
+    <section class="grid lg:grid-cols-[1.1fr_.9fr] gap-8 items-center mb-12">
+      <div>
+        <p class="text-sm font-semibold text-lilac uppercase tracking-[.22em] mb-4">Daily mood journal</p>
+        <h1 class="text-5xl md:text-7xl font-semibold tracking-[-.06em] leading-[.95]">
+          How did today<br><span class="text-lilac">feel?</span>
+        </h1>
+        <p class="mt-6 text-gray-500 max-w-md leading-7">
+          A calm little journal for capturing a feeling and one thought from your day.
+        </p>
+      </div>
+
+      <div class="glass border border-white rounded-[2rem] p-6 md:p-8 shadow-soft">
+        <form id="moodForm">
+          <label class="block text-sm font-medium mb-3">Choose your mood</label>
+          <div class="grid grid-cols-5 gap-2 mb-6">
+            <button type="button" data-mood="Happy" class="mood-btn rounded-2xl py-3 bg-yellow-50 hover:ring-2 ring-lilac transition text-xl">☀️</button>
+            <button type="button" data-mood="Calm" class="mood-btn rounded-2xl py-3 bg-blue-50 hover:ring-2 ring-lilac transition text-xl">🌿</button>
+            <button type="button" data-mood="Excited" class="mood-btn rounded-2xl py-3 bg-orange-50 hover:ring-2 ring-lilac transition text-xl">✨</button>
+            <button type="button" data-mood="Tired" class="mood-btn rounded-2xl py-3 bg-gray-100 hover:ring-2 ring-lilac transition text-xl">🌙</button>
+            <button type="button" data-mood="Sad" class="mood-btn rounded-2xl py-3 bg-purple-50 hover:ring-2 ring-lilac transition text-xl">🌧️</button>
+          </div>
+
+          <input type="hidden" id="mood" value="Happy">
+
+          <label class="block text-sm font-medium mb-3">One thought from today</label>
+          <textarea id="note" required rows="4"
+            placeholder="Something small that made today memorable..."
+            class="w-full resize-none rounded-2xl border border-gray-200 bg-white/70 p-4 outline-none focus:ring-2 focus:ring-lilac/30 focus:border-lilac transition"></textarea>
+
+          <button class="w-full mt-4 rounded-2xl bg-ink text-white py-4 font-medium hover:-translate-y-0.5 transition shadow-lg">
+            Save today's thought
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section>
+      <div class="flex items-end justify-between mb-5">
+        <div>
+          <p class="text-sm text-gray-400">YOUR JOURNAL</p>
+          <h2 class="text-2xl font-semibold mt-1">Recent moments</h2>
+        </div>
+        <span id="count" class="text-sm text-gray-400">0 entries</span>
+      </div>
+
+      <div id="entries" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <p id="empty" class="text-center text-gray-400 py-16">Your first little moment belongs here.</p>
+    </section>
+  </main>
+
+<script>
+const API = "http://127.0.0.1:8000/api";
+let selectedMood = "Happy";
+
+const moodEmoji = {
+  Happy: "☀️", Calm: "🌿", Excited: "✨", Tired: "🌙", Sad: "🌧️"
+};
+
+document.querySelectorAll(".mood-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    selectedMood = btn.dataset.mood;
+    document.getElementById("mood").value = selectedMood;
+    document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("ring-2", "ring-lilac"));
+    btn.classList.add("ring-2", "ring-lilac");
+  });
+});
+
+async function loadEntries() {
+  const res = await fetch(`${API}/entries`);
+  const entries = await res.json();
+  const box = document.getElementById("entries");
+  const empty = document.getElementById("empty");
+
+  document.getElementById("count").textContent =
+    `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
+
+  box.innerHTML = "";
+  empty.classList.toggle("hidden", entries.length > 0);
+
+  entries.forEach(entry => {
+    const card = document.createElement("article");
+    card.className = "bg-white rounded-[1.7rem] p-6 border border-gray-100 shadow-soft";
+    card.innerHTML = `
+      <div class="flex justify-between items-start">
+        <span class="text-3xl">${moodEmoji[entry.mood] || "💭"}</span>
+        <button onclick="deleteEntry(${entry.id})" class="text-gray-300 hover:text-red-400 text-sm">Delete</button>
+      </div>
+      <p class="mt-5 text-xs uppercase tracking-widest text-gray-400">${entry.mood}</p>
+      <p class="mt-2 text-gray-700 leading-7">${escapeHtml(entry.note)}</p>
+      <p class="mt-5 text-xs text-gray-400">${entry.created_at}</p>
+    `;
+    box.appendChild(card);
+  });
+}
+
+async function addEntry(event) {
+  event.preventDefault();
+  const note = document.getElementById("note").value.trim();
+  if (!note) return;
+
+  await fetch(`${API}/entries`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ mood: selectedMood, note })
+  });
+
+  document.getElementById("note").value = "";
+  await loadEntries();
+}
+
+async function deleteEntry(id) {
+  await fetch(`${API}/entries/${id}`, { method: "DELETE" });
+  await loadEntries();
+}
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+  }[c]));
+}
+
+document.getElementById("moodForm").addEventListener("submit", addEntry);
+loadEntries();
+</script>
+</body>
+</html>
