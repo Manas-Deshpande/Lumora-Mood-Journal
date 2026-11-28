@@ -1,78 +1,117 @@
-# Lumora — Mood Journal
+# 🌿 Lumora – Mood Journal
 
-A very small full-stack learning project using:
+**A simple and personal space to track your moods, express your thoughts, and reflect on your emotional well-being.**
 
-- HTML
-- Tailwind CSS
-- JavaScript
-- Python
-- FastAPI
+Lumora is a mood journaling web application that allows users to record their daily moods and maintain a personal journal. It aims to make emotional self-reflection simple and accessible through a clean and user-friendly interface.
 
-## Features
+## ✨ Features
 
-- Select a mood
-- Add a short journal thought
-- View recent entries
-- Delete an entry
-- REST API built with FastAPI
-- Responsive aesthetic frontend
+- **Mood Tracking:** Record your daily mood.
+- **Personal Journaling:** Write and save daily thoughts and reflections.
+- **Mood History:** View previously recorded mood entries.
+- **Entry Management:** View and delete journal entries.
+- **REST API:** Backend APIs built using FastAPI.
 
-## Project structure
+## 🛠️ Tech Stack
 
+| Technology | Purpose |
+|---|---|
+| HTML | Application structure |
+| Tailwind CSS | Styling and responsive UI |
+| JavaScript | Frontend functionality |
+| Python | Backend programming |
+| FastAPI | REST API development |
+
+## 📁 Project Structure
+
+```text
 lumora_mood_journal/
-├── frontend/
-│   └── index.html
+│
 ├── backend/
 │   ├── main.py
 │   └── requirements.txt
+│
+├── frontend/
+│   └── index.html
+│
+├── .gitignore
 └── README.md
+```
 
-## Run the backend
+## ⚙️ Installation & Setup
 
-Open Command Prompt inside the `backend` folder:
+### 1. Clone the repository
 
 ```bash
+git clone https://github.com/YOUR_USERNAME/Lumora-Mood-Journal.git
+```
+
+### 2. Navigate to the project
+
+```bash
+cd Lumora-Mood-Journal
+```
+
+### 3. Set up the Python virtual environment
+
+```bash
+cd backend
 python -m venv venv
+```
+
+Activate it on Windows:
+
+```bash
 venv\Scripts\activate
+```
+
+### 4. Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
+
+### 5. Start the FastAPI backend
+
+```bash
 uvicorn main:app --reload
 ```
 
-The API will run at:
+Backend URL: http://127.0.0.1:8000
 
-http://127.0.0.1:8000
+API documentation: http://127.0.0.1:8000/docs
 
-FastAPI's automatic API documentation:
+### 6. Run the frontend
 
-http://127.0.0.1:8000/docs
-
-## Run the frontend
-
-Open `frontend/index.html` in your browser.
-
-For a cleaner local development setup, you can also run:
+Open another terminal:
 
 ```bash
 cd frontend
 python -m http.server 5500
 ```
 
-Then open:
+Open the application:
 
 http://127.0.0.1:5500
 
-## What you should learn from this project
+## 🚀 Future Improvements
 
-Frontend:
+- Persistent database integration.
+- User authentication and personal accounts.
+- Mood analytics and visual reports.
+- AI-assisted journaling insights.
+- Improved mobile responsiveness.
 
-HTML → Tailwind → JavaScript → fetch()
+## 🎯 Project Objective
 
-Backend:
+The objective of Lumora is to encourage consistent journaling and emotional self-awareness through a simple digital platform.
 
-FastAPI → routes → Pydantic → JSON → CRUD
+**Note:** Lumora is a personal journaling tool and is not intended to diagnose or treat mental health conditions.
 
-The data is intentionally stored in Python memory so that the project stays simple. If the server restarts, entries are cleared.
+## 👨‍💻 Developer
 
-## Next upgrade
+Developed as a personal software development project to explore frontend development, Python backend development, and REST API integration.
 
-After understanding this version, replace the in-memory list with SQLite/PostgreSQL and SQLAlchemy.
+---
+
+⭐ If you find this project interesting, consider giving the repository a star!
